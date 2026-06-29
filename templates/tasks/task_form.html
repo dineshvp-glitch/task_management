@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-9">
+
+            <div class="card shadow-lg border-0 rounded-4">
+
+                <div class="card-header bg-primary text-white py-3">
+
+                    <h3 class="mb-0">
+
+                        <i class="bi bi-list-task"></i>
+
+                        {{ title }}
+
+                    </h3>
+
+                </div>
+
+                <div class="card-body p-4">
+
+                    <form method="POST">
+
+                        {% csrf_token %}
+
+                        <!-- Project -->
+
+                        <div class="mb-3">
+
+                            <label class="form-label fw-bold">
+
+                                Project
+
+                            </label>
+
+                            {{ form.project }}
+
+                            {{ form.project.errors }}
+
+                        </div>
+
+                        <!-- Task Title -->
+
+                        <div class="mb-3">
+
+                            <label class="form-label fw-bold">
+
+                                Task Title
+
+                            </label>
+
+                            {{ form.title }}
+
+                            {{ form.title.errors }}
+
+                        </div>
+
+                        <!-- Description -->
+
+                        <div class="mb-3">
+
+                            <label class="form-label fw-bold">
+
+                                Description
+
+                            </label>
+
+                            {{ form.description }}
+
+                            {{ form.description.errors }}
+
+                        </div>
+
+                        <div class="row">
+
+                            <!-- Priority -->
+
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label fw-bold">
+
+                                    Priority
+
+                                </label>
+
+                                {{ form.priority }}
+
+                                {{ form.priority.errors }}
+
+                            </div>
+
+                            <!-- Status -->
+
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label fw-bold">
+
+                                    Status
+
+                                </label>
+
+                                {{ form.status }}
+
+                                {{ form.status.errors }}
+
+                            </div>
+
+                        </div>
+
+                        <div class="row">
+
+                            <!-- Assignee -->
+
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label fw-bold">
+
+                                    Assignee
+
+                                </label>
+
+                                {{ form.assignee }}
+
+                                {{ form.assignee.errors }}
+
+                            </div>
+
+                            <!-- Dependency -->
+
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label fw-bold">
+
+                                    Depends On
+
+                                </label>
+
+                                {{ form.dependency }}
+
+                                {{ form.dependency.errors }}
+
+                                <small class="text-muted">
+
+                                    Select another task that must be completed before this task can start.
+
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                        <div class="row">
+
+                            <!-- Start Date -->
+
+                            <div class="col-md-4 mb-3">
+
+                                <label class="form-label fw-bold">
+
+                                    Start Date
+
+                                </label>
+
+                                {{ form.start_date }}
+
+                                {{ form.start_date.errors }}
+
+                            </div>
+
+                            <!-- Due Date -->
+
+                            <div class="col-md-4 mb-3">
+
+                                <label class="form-label fw-bold">
+
+                                    Due Date
+
+                                </label>
+
+                                {{ form.due_date }}
+
+                                {{ form.due_date.errors }}
+
+                            </div>
+
+                            <!-- Estimated Time -->
+
+                            <div class="col-md-4 mb-3">
+
+                                <label class="form-label fw-bold">
+
+                                    Estimated Time (Hours)
+
+                                </label>
+
+                                {{ form.estimated_time }}
+
+                                {{ form.estimated_time.errors }}
+
+                            </div>
+
+                        </div>
+
+                        <hr>
+
+                        <div class="d-flex justify-content-between">
+
+                            <a href="{% url 'task_list' %}"
+                               class="btn btn-secondary">
+
+                                <i class="bi bi-arrow-left-circle"></i>
+
+                                Cancel
+
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-success">
+
+                                <i class="bi bi-check-circle-fill"></i>
+
+                                Save Task
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

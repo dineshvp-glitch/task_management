@@ -1,0 +1,312 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- Header -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4 page-header-section">
+
+        <div>
+
+            <h2 class="fw-bold text-white">
+
+                <i class="bi bi-folder-fill text-primary"></i>
+
+                Projects
+
+            </h2>
+
+            <p class="text-muted">
+
+                Manage all your projects from one place.
+
+            </p>
+
+        </div>
+
+        <a href="{% url 'create_project' %}" class="btn btn-primary">
+
+            <i class="bi bi-plus-circle"></i>
+
+            New Project
+
+        </a>
+
+    </div>
+
+    <!-- Search -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body">
+
+            <form method="GET">
+
+                <div class="row g-2">
+
+                    <div class="col-md-6">
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            name="search"
+                            placeholder="Search Project..."
+                            value="{{ search }}">
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <select
+                            class="form-select"
+                            name="status">
+
+                            <option value="">All Status</option>
+
+                            <option value="PLANNING"
+                                {% if status == "PLANNING" %}selected{% endif %}>
+                                Planning
+                            </option>
+
+                            <option value="ACTIVE"
+                                {% if status == "ACTIVE" %}selected{% endif %}>
+                                Active
+                            </option>
+
+                            <option value="ON_HOLD"
+                                {% if status == "ON_HOLD" %}selected{% endif %}>
+                                On Hold
+                            </option>
+
+                            <option value="COMPLETED"
+                                {% if status == "COMPLETED" %}selected{% endif %}>
+                                Completed
+                            </option>
+
+                            <option value="CANCELLED"
+                                {% if status == "CANCELLED" %}selected{% endif %}>
+                                Cancelled
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-md-2 d-grid">
+
+                        <button class="btn btn-primary">
+
+                            <i class="bi bi-search"></i>
+
+                            Search
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- Projects -->
+
+    <div class="row">
+
+        {% for project in projects %}
+
+        <div class="col-lg-4 col-md-6 mb-4">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <h4 class="fw-bold">
+
+                        {{ project.project_name }}
+
+                    </h4>
+
+                    <p class="text-muted">
+
+                        {{ project.description|truncatechars:120 }}
+
+                    </p>
+
+                    <hr>
+
+                    <div class="mb-2">
+
+                        <strong>Status :</strong>
+
+                        <span class="badge badge-{{ project.status|lower|cut:'_' }}">
+                            {{ project.get_status_display }}
+                        </span>
+
+                    </div>
+
+                    <div class="mb-2">
+
+                        <strong>Created By :</strong>
+
+                        {{ project.created_by }}
+
+                    </div>
+
+                    <div class="mb-2">
+
+                        <strong>Team Members :</strong>
+
+                        {{ project.team_members.count }}
+
+                    </div>
+
+                    <div class="mb-2">
+
+                        <strong>Duration :</strong>
+
+                        {{ project.start_date }}
+
+                        -
+
+                        {{ project.end_date }}
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <strong>Progress</strong>
+
+                        <div class="progress mt-2">
+
+                            <div class="progress-bar bg-success"
+                                 role="progressbar"
+                                 style="width: 0%;">
+
+                                0%
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="card-footer">
+
+                    <div class="d-flex justify-content-between">
+
+                        <a href="{% url 'project_detail' project.id %}"
+                           class="btn btn-outline-primary btn-sm">
+
+                            <i class="bi bi-eye"></i>
+
+                        </a>
+
+                        <a href="{% url 'project_update' project.id %}"
+                           class="btn btn-outline-warning btn-sm">
+
+                            <i class="bi bi-pencil-square"></i>
+
+                        </a>
+
+                        <a href="{% url 'project_delete' project.id %}"
+                           class="btn btn-outline-danger btn-sm"
+                           onclick="return confirm('Delete this project?');">
+
+                            <i class="bi bi-trash"></i>
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="col-12">
+
+            <div class="alert alert-info">
+
+                No projects found.
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- Pagination -->
+
+    {% if page_obj %}
+
+    <nav class="mt-4">
+
+        <ul class="pagination justify-content-center">
+
+            {% if page_obj.has_previous %}
+
+            <li class="page-item">
+
+                <a class="page-link"
+                   href="?page={{ page_obj.previous_page_number }}{% if search %}&search={{ search }}{% endif %}{% if status %}&status={{ status }}{% endif %}">
+
+                    Previous
+
+                </a>
+
+            </li>
+
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+
+                <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+
+                    <a class="page-link"
+                       href="?page={{ num }}{% if search %}&search={{ search }}{% endif %}{% if status %}&status={{ status }}{% endif %}">
+
+                        {{ num }}
+
+                    </a>
+
+                </li>
+
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+
+            <li class="page-item">
+
+                <a class="page-link"
+                   href="?page={{ page_obj.next_page_number }}{% if search %}&search={{ search }}{% endif %}{% if status %}&status={{ status }}{% endif %}">
+
+                    Next
+
+                </a>
+
+            </li>
+
+            {% endif %}
+
+        </ul>
+
+    </nav>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

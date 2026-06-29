@@ -1,0 +1,223 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="card shadow border-0">
+
+        <div class="card-header bg-dark text-white">
+
+            <h3 class="mb-0">
+
+                <i class="bi bi-lightning-charge-fill"></i>
+
+                {{ sprint.sprint_name }}
+
+            </h3>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Sprint Name</strong>
+
+                    <p>{{ sprint.sprint_name }}</p>
+
+                </div>
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Status</strong>
+
+                    <p>
+
+                        {% if sprint.status == "PLANNING" %}
+
+                            <span class="badge bg-info">
+
+                                Planning
+
+                            </span>
+
+                        {% elif sprint.status == "ACTIVE" %}
+
+                            <span class="badge bg-success">
+
+                                Active
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-secondary">
+
+                                Completed
+
+                            </span>
+
+                        {% endif %}
+
+                    </p>
+
+                </div>
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Start Date</strong>
+
+                    <p>{{ sprint.start_date }}</p>
+
+                </div>
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>End Date</strong>
+
+                    <p>{{ sprint.end_date }}</p>
+
+                </div>
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Created By</strong>
+
+                    <p>{{ sprint.created_by }}</p>
+
+                </div>
+
+                <div class="col-12 mb-4">
+
+                    <strong>Sprint Goal</strong>
+
+                    <p>{{ sprint.goal|default:"No goal provided." }}</p>
+
+                </div>
+
+            </div>
+
+            <hr>
+
+            <h5 class="fw-bold">
+
+                <i class="bi bi-list-task"></i>
+
+                Tasks in this Sprint
+
+            </h5>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Task</th>
+
+                            <th>Project</th>
+
+                            <th>Priority</th>
+
+                            <th>Status</th>
+
+                            <th>Assignee</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for task in sprint.tasks.all %}
+
+                        <tr>
+
+                            <td>
+
+                                <a href="{% url 'task_detail' task.id %}">
+
+                                    {{ task.title }}
+
+                                </a>
+
+                            </td>
+
+                            <td>{{ task.project }}</td>
+
+                            <td>{{ task.get_priority_display }}</td>
+
+                            <td>{{ task.get_status_display }}</td>
+
+                            <td>{{ task.assignee|default:"Not Assigned" }}</td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+
+                            <td colspan="5" class="text-center text-muted">
+
+                                No tasks assigned to this sprint.
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <div class="card-footer d-flex justify-content-between">
+
+            <a href="{% url 'sprint_update' sprint.id %}"
+
+               class="btn btn-warning">
+
+                <i class="bi bi-pencil-square"></i>
+
+                Edit
+
+            </a>
+
+            <a href="{% url 'sprint_delete' sprint.id %}"
+
+               class="btn btn-danger"
+
+               onclick="return confirm('Delete this sprint?');">
+
+                <i class="bi bi-trash"></i>
+
+                Delete
+
+            </a>
+
+            <a href="{% url 'sprint_list' %}"
+
+               class="btn btn-secondary">
+
+                <i class="bi bi-arrow-left-circle"></i>
+
+                Back
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

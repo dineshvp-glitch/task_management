@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- Header -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold">
+
+                <i class="bi bi-lightning-charge-fill text-primary"></i>
+
+                Sprint Management
+
+            </h2>
+
+            <p class="text-muted">
+
+                Manage all project sprints.
+
+            </p>
+
+        </div>
+
+        <a href="{% url 'create_sprint' %}"
+           class="btn btn-primary">
+
+            <i class="bi bi-plus-circle"></i>
+
+            Create Sprint
+
+        </a>
+
+    </div>
+
+    <!-- Sprint Cards -->
+
+    <div class="row">
+
+        {% for sprint in sprints %}
+
+        <div class="col-lg-4 col-md-6 mb-4">
+
+            <div class="card shadow border-0 h-100">
+
+                <div class="card-body">
+
+                    <h4 class="fw-bold">
+
+                        {{ sprint.sprint_name }}
+
+                    </h4>
+
+                    <p class="text-muted">
+
+                        {{ sprint.goal|truncatechars:120 }}
+
+                    </p>
+
+                    <hr>
+
+                    <p>
+
+                        <strong>Status :</strong>
+
+                        {% if sprint.status == "PLANNING" %}
+
+                            <span class="badge bg-info">
+
+                                Planning
+
+                            </span>
+
+                        {% elif sprint.status == "ACTIVE" %}
+
+                            <span class="badge bg-success">
+
+                                Active
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-secondary">
+
+                                Completed
+
+                            </span>
+
+                        {% endif %}
+
+                    </p>
+
+                    <p>
+
+                        <strong>Start :</strong>
+
+                        {{ sprint.start_date }}
+
+                    </p>
+
+                    <p>
+
+                        <strong>End :</strong>
+
+                        {{ sprint.end_date }}
+
+                    </p>
+
+                    <p>
+
+                        <strong>Created By :</strong>
+
+                        {{ sprint.created_by }}
+
+                    </p>
+
+                </div>
+
+                <div class="card-footer">
+
+                    <div class="d-flex justify-content-between">
+
+                        <a href="{% url 'sprint_detail' sprint.id %}"
+                           class="btn btn-outline-primary btn-sm">
+
+                            <i class="bi bi-eye"></i>
+
+                        </a>
+
+                        <a href="{% url 'sprint_update' sprint.id %}"
+                           class="btn btn-outline-warning btn-sm">
+
+                            <i class="bi bi-pencil-square"></i>
+
+                        </a>
+
+                        <a href="{% url 'sprint_delete' sprint.id %}"
+                           class="btn btn-outline-danger btn-sm"
+                           onclick="return confirm('Delete this sprint?');">
+
+                            <i class="bi bi-trash"></i>
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="col-12">
+
+            <div class="alert alert-info">
+
+                No sprints found.
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

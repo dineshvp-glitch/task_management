@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="row justify-content-center align-items-center">
+
+    <div class="col-lg-5">
+
+        <div class="card shadow-lg border-0 rounded-4">
+
+            <div class="card-body p-5">
+
+                <div class="text-center mb-4">
+
+                    <i class="bi bi-kanban-fill text-primary display-3"></i>
+
+                    <h2 class="fw-bold mt-3">
+                        Welcome Back
+                    </h2>
+
+                    <p class="text-muted">
+                        Sign in to continue
+                    </p>
+
+                </div>
+
+                <form method="POST">
+
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Username
+                        </label>
+
+                        <input
+                            type="text"
+                            name="username"
+                            class="form-control"
+                            placeholder="Enter Username"
+                            required>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Password
+                        </label>
+
+                        <div class="input-group">
+
+                            <input
+                                type="password"
+                                name="password"
+                                id="password"
+                                class="form-control"
+                                placeholder="Enter Password"
+                                required>
+
+                            <button
+                                type="button"
+                                class="btn btn-outline-secondary"
+                                onclick="togglePassword()">
+
+                                <i id="eyeIcon" class="bi bi-eye"></i>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-4">
+
+                        <div class="form-check">
+
+                            <input
+                                class="form-check-input"
+                                type="checkbox"
+                                id="remember">
+
+                            <label
+                                class="form-check-label"
+                                for="remember">
+
+                                Remember Me
+
+                            </label>
+
+                        </div>
+
+                        <a href="#" class="text-decoration-none">
+                            Forgot Password?
+                        </a>
+
+                    </div>
+
+                    <div class="d-grid">
+
+                        <button class="btn btn-primary btn-lg">
+
+                            <i class="bi bi-box-arrow-in-right"></i>
+
+                            Login
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+                <hr>
+
+                <p class="text-center">
+
+                    Don't have an account?
+
+                    <a href="{% url 'register' %}">
+                        Register Here
+                    </a>
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+function togglePassword(){
+
+    const password=document.getElementById("password");
+
+    const eye=document.getElementById("eyeIcon");
+
+    if(password.type==="password"){
+
+        password.type="text";
+
+        eye.classList.remove("bi-eye");
+
+        eye.classList.add("bi-eye-slash");
+
+    }
+
+    else{
+
+        password.type="password";
+
+        eye.classList.remove("bi-eye-slash");
+
+        eye.classList.add("bi-eye");
+
+    }
+
+}
+
+</script>
+
+{% endblock %}

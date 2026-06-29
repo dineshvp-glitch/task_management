@@ -1,0 +1,334 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="row">
+
+        <!-- Task Details -->
+
+        <div class="col-lg-8">
+
+            <div class="card shadow border-0 rounded-4">
+
+                <div class="card-header bg-dark text-white">
+
+                    <h3 class="mb-0">
+
+                        <i class="bi bi-list-task"></i>
+
+                        {{ task.title }}
+
+                    </h3>
+
+                </div>
+
+                <div class="card-body">
+
+                    <table class="table table-bordered align-middle">
+
+                        <tr>
+                            <th width="30%">Project</th>
+                            <td>{{ task.project.project_name }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Description</th>
+                            <td>{{ task.description|default:"No Description" }}</td>
+                        </tr>
+
+                        <tr>
+
+                            <th>Priority</th>
+
+                            <td>
+
+                                 <span class="badge badge-{{ task.priority|lower }}">
+                                     {{ task.priority }}
+                                 </span>
+
+                             </td>
+
+                         </tr>
+
+                         <tr>
+
+                             <th>Status</th>
+
+                             <td>
+
+                                 <span class="badge badge-{{ task.status|lower|cut:'_' }}">
+                                     {{ task.get_status_display }}
+                                 </span>
+
+                            </td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th>Assignee</th>
+
+                            <td>
+
+                                {{ task.assignee|default:"Not Assigned" }}
+
+                            </td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th>Depends On</th>
+
+                            <td>
+
+                                {% if task.dependency %}
+
+                                    {{ task.dependency.title }}
+
+                                {% else %}
+
+                                    <span class="text-muted">
+
+                                        No Dependency
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th>Start Date</th>
+
+                            <td>{{ task.start_date }}</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th>Due Date</th>
+
+                            <td>{{ task.due_date }}</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th>Estimated Time</th>
+
+                            <td>{{ task.estimated_time }} Hours</td>
+
+                        </tr>
+
+                    </table>
+
+                </div>
+
+                <div class="card-footer d-flex justify-content-between">
+
+                    <a href="{% url 'task_update' task.id %}"
+                       class="btn btn-warning">
+
+                        <i class="bi bi-pencil-square"></i>
+
+                        Edit Task
+
+                    </a>
+
+                    <a href="{% url 'task_list' %}"
+                       class="btn btn-secondary">
+
+                        <i class="bi bi-arrow-left-circle"></i>
+
+                        Back
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Right Side -->
+
+        <div class="col-lg-4">
+
+            <!-- Comments -->
+
+            <div class="card shadow border-0 rounded-4 mb-4">
+
+                <div class="card-header bg-primary text-white">
+
+                    <h5 class="mb-0">
+
+                        <i class="bi bi-chat-dots-fill"></i>
+
+                        Comments
+
+                    </h5>
+
+                </div>
+
+                <div class="card-body">
+
+                    {% for comment in comments %}
+
+                        <div class="border rounded p-3 mb-3">
+
+                            <strong>
+
+                                {{ comment.user.full_name }}
+
+                            </strong>
+
+                            <br>
+
+                            <small class="text-muted">
+
+                                {{ comment.created_at }}
+
+                            </small>
+
+                            <hr>
+
+                            {{ comment.comment }}
+
+                        </div>
+
+                    {% empty %}
+
+                        <div class="alert alert-light">
+
+                            No comments yet.
+
+                        </div>
+
+                    {% endfor %}
+
+                    <hr>
+
+                    <form method="POST">
+
+                        {% csrf_token %}
+
+                        {{ comment_form.comment }}
+
+                        <button
+                            type="submit"
+                            name="add_comment"
+                            class="btn btn-primary mt-3 w-100">
+
+                            <i class="bi bi-send-fill"></i>
+
+                            Add Comment
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            <!-- Attachments -->
+
+            <div class="card shadow border-0 rounded-4">
+
+                <div class="card-header bg-success text-white">
+
+                    <h5 class="mb-0">
+
+                        <i class="bi bi-paperclip"></i>
+
+                        Attachments
+
+                    </h5>
+
+                </div>
+
+                <div class="card-body">
+
+                    {% for attachment in attachments %}
+
+                        <div class="d-flex justify-content-between align-items-center border rounded p-2 mb-2">
+
+                            <div>
+
+                                <i class="bi bi-file-earmark"></i>
+
+                                {{ attachment.file.name }}
+
+                                <br>
+
+                                <small class="text-muted">
+
+                                    {{ attachment.uploaded_by }}
+
+                                    |
+
+                                    {{ attachment.uploaded_at }}
+
+                                </small>
+
+                            </div>
+
+                            <a href="{{ attachment.file.url }}"
+                               target="_blank"
+                               class="btn btn-outline-primary btn-sm">
+
+                                Download
+
+                            </a>
+
+                        </div>
+
+                    {% empty %}
+
+                        <div class="alert alert-light">
+
+                            No Attachments
+
+                        </div>
+
+                    {% endfor %}
+
+                    <hr>
+
+                    <form method="POST"
+                          enctype="multipart/form-data">
+
+                        {% csrf_token %}
+
+                        {{ attachment_form.file }}
+
+                        <button
+                            type="submit"
+                            name="upload_file"
+                            class="btn btn-success mt-3 w-100">
+
+                            <i class="bi bi-upload"></i>
+
+                            Upload File
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

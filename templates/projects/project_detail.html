@@ -1,0 +1,377 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container-fluid mt-4">
+
+    <!-- Header -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold">
+
+                <i class="bi bi-folder2-open text-primary"></i>
+
+                {{ project.project_name }}
+
+            </h2>
+
+            <p class="text-muted mb-0">
+
+                Project Details
+
+            </p>
+
+        </div>
+
+        <div>
+
+            <a href="{% url 'project_update' project.id %}"
+               class="btn btn-warning">
+
+                <i class="bi bi-pencil-square"></i>
+
+                Edit
+
+            </a>
+
+            <a href="{% url 'project_delete' project.id %}"
+               class="btn btn-danger"
+               onclick="return confirm('Are you sure you want to delete this project?');">
+
+                <i class="bi bi-trash"></i>
+
+                Delete
+
+            </a>
+
+            <a href="{% url 'project_list' %}"
+               class="btn btn-secondary">
+
+                <i class="bi bi-arrow-left"></i>
+
+                Back
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="row">
+
+        <!-- Left Side -->
+
+        <div class="col-lg-8">
+
+            <div class="card shadow border-0 rounded-4 mb-4">
+
+                <div class="card-header bg-primary text-white">
+
+                    <h4 class="mb-0">
+
+                        <i class="bi bi-info-circle"></i>
+
+                        Project Information
+
+                    </h4>
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+
+                            <strong>Project Name</strong>
+
+                            <p>{{ project.project_name }}</p>
+
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+
+                            <strong>Status</strong>
+
+                            <p>
+
+                                <span class="badge badge-{{ project.status|lower|cut:'_' }}">
+                                    {{ project.get_status_display }}
+                                </span>
+
+                            </p>
+
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+
+                            <strong>Start Date</strong>
+
+                            <p>{{ project.start_date }}</p>
+
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+
+                            <strong>End Date</strong>
+
+                            <p>{{ project.end_date }}</p>
+
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+
+                            <strong>Created By</strong>
+
+                            <p>{{ project.created_by.full_name }}</p>
+
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+
+                            <strong>Created On</strong>
+
+                            <p>{{ project.created_at }}</p>
+
+                        </div>
+
+                        <div class="col-12">
+
+                            <strong>Description</strong>
+
+                            <div class="border rounded p-3" style="background-color: rgba(255, 255, 255, 0.02); border-color: rgba(255, 255, 255, 0.06) !important;">
+
+                                {{ project.description }}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Team Members -->
+
+            <div class="card shadow border-0 rounded-4">
+
+                <div class="card-header bg-success text-white">
+
+                    <h4 class="mb-0">
+
+                        <i class="bi bi-people-fill"></i>
+
+                        Team Members
+
+                    </h4>
+
+                </div>
+
+                <div class="card-body">
+
+                    {% if project.team_members.all %}
+
+                        <div class="row">
+
+                            {% for member in project.team_members.all %}
+
+                            <div class="col-md-6 mb-3">
+
+                                <div class="card border">
+
+                                    <div class="card-body">
+
+                                        <h6 class="fw-bold">
+
+                                            <i class="bi bi-person-circle"></i>
+
+                                            {{ member.full_name }}
+
+                                        </h6>
+
+                                        <p class="mb-1">
+
+                                            {{ member.email }}
+
+                                        </p>
+
+                                        <span class="badge bg-secondary">
+
+                                            {{ member.role }}
+
+                                        </span>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="alert alert-warning">
+
+                            No team members assigned.
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Right Side -->
+
+        <div class="col-lg-4">
+
+            <!-- Statistics -->
+
+            <div class="card shadow border-0 rounded-4 mb-4">
+
+                <div class="card-header bg-dark text-white">
+
+                    <h5 class="mb-0">
+
+                        Project Statistics
+
+                    </h5>
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="mb-3">
+
+                        <strong>Total Team Members</strong>
+
+                        <h3>
+
+                            {{ project.team_members.count }}
+
+                        </h3>
+
+                    </div>
+
+                    <hr>
+
+                    <div class="mb-3">
+
+                        <strong>Total Tasks</strong>
+
+                        <h3>
+
+                            {{ project.total_tasks }}
+
+                        </h3>
+
+                    </div>
+
+                    <hr>
+
+                    <div class="mb-3">
+
+                        <strong>Completed Tasks</strong>
+
+                        <h3>
+
+                            {{ project.completed_tasks }}
+
+                        </h3>
+
+                    </div>
+
+                    <hr>
+
+                    <div>
+
+                        <strong>Progress</strong>
+
+                        <div class="progress mt-2">
+
+                            <div class="progress-bar bg-success"
+
+                                 role="progressbar"
+
+                                 style="width: {{ project.progress }}%;">
+
+                                {{ project.progress }}%
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Quick Actions -->
+
+            <div class="card shadow border-0 rounded-4">
+
+                <div class="card-header bg-info text-white">
+
+                    <h5 class="mb-0">
+
+                        Quick Actions
+
+                    </h5>
+
+                </div>
+
+                <div class="card-body d-grid gap-2">
+
+                    <a href="{% url 'create_task' %}"
+
+                       class="btn btn-primary">
+
+                        <i class="bi bi-plus-circle"></i>
+
+                        Create Task
+
+                    </a>
+
+                    <a href="{% url 'project_update' project.id %}"
+
+                       class="btn btn-warning">
+
+                        <i class="bi bi-pencil-square"></i>
+
+                        Edit Project
+
+                    </a>
+
+                    <a href="{% url 'project_list' %}"
+
+                       class="btn btn-secondary">
+
+                        <i class="bi bi-arrow-left"></i>
+
+                        All Projects
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

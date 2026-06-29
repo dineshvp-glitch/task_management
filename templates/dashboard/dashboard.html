@@ -1,0 +1,560 @@
+{% extends 'base.html' %}
+
+{% block header_title %}
+    Welcome back, {{ request.user.username }}! 👋
+{% endblock %}
+
+{% block header_subtitle %}
+    Overview of your projects and tasks
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid px-0">
+
+    <!-- ================= Statistics Cards ================= -->
+    <div class="row g-2 mb-3">
+        <!-- Total Users -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card shadow h-100">
+                <div class="card-body stat-card-body">
+                    <div class="d-flex align-items-center gap-3 w-100">
+                        <div class="stat-card-icon stat-icon-blue">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <span class="text-muted small fw-semibold uppercase tracking-wider d-block" style="font-size: 0.72rem;">Total Users</span>
+                            <h2 class="fw-bold text-white mt-1 mb-0" style="font-size: 1.7rem; line-height: 1.2;">{{ total_users }}</h2>
+                            <span class="small text-muted d-block mt-1" style="font-size: 0.72rem;">Active users</span>
+                            <div class="stat-accent-line stat-accent-blue mt-1"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Projects -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card shadow h-100">
+                <div class="card-body stat-card-body">
+                    <div class="d-flex align-items-center gap-3 w-100">
+                        <div class="stat-card-icon stat-icon-green">
+                            <i class="bi bi-folder-fill"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <span class="text-muted small fw-semibold uppercase tracking-wider d-block" style="font-size: 0.72rem;">Projects</span>
+                            <h2 class="fw-bold text-white mt-1 mb-0" style="font-size: 1.7rem; line-height: 1.2;">{{ total_projects }}</h2>
+                            <span class="small text-muted d-block mt-1" style="font-size: 0.72rem;">Total projects</span>
+                            <div class="stat-accent-line stat-accent-green mt-1"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tasks -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card shadow h-100">
+                <div class="card-body stat-card-body">
+                    <div class="d-flex align-items-center gap-3 w-100">
+                        <div class="stat-card-icon stat-icon-yellow">
+                            <i class="bi bi-clipboard-check-fill"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <span class="text-muted small fw-semibold uppercase tracking-wider d-block" style="font-size: 0.72rem;">Tasks</span>
+                            <h2 class="fw-bold text-white mt-1 mb-0" style="font-size: 1.7rem; line-height: 1.2;">{{ total_tasks }}</h2>
+                            <span class="small text-muted d-block mt-1" style="font-size: 0.72rem;">Total tasks</span>
+                            <div class="stat-accent-line stat-accent-yellow mt-1"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Tasks -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card shadow h-100">
+                <div class="card-body stat-card-body">
+                    <div class="d-flex align-items-center gap-3 w-100">
+                        <div class="stat-card-icon stat-icon-purple">
+                            <i class="bi bi-hourglass-split"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <span class="text-muted small fw-semibold uppercase tracking-wider d-block" style="font-size: 0.72rem;">Pending Tasks</span>
+                            <h2 class="fw-bold text-white mt-1 mb-0" style="font-size: 1.7rem; line-height: 1.2;">{{ pending_tasks }}</h2>
+                            <span class="small text-muted d-block mt-1" style="font-size: 0.72rem;">Require attention</span>
+                            <div class="stat-accent-line stat-accent-purple mt-1"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= Charts Grid ================= -->
+    <div class="row g-2 mb-3">
+        <!-- Project Status Chart -->
+        <div class="col-lg-6">
+            <div class="card shadow h-100">
+                <div class="card-header">
+                    <span><i class="bi bi-pie-chart-fill text-primary"></i>Project Status</span>
+                </div>
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-5">
+                            <div class="chart-container-wrapper" style="height: 180px;">
+                                <canvas id="projectChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="col-md-7">
+                            <table class="chart-legend-table">
+                                <tbody>
+                                    <tr>
+                                        <td><span class="chart-legend-dot dot-planning"></span>Planning</td>
+                                        <td class="text-white fw-semibold text-center" id="pct-planning">0%</td>
+                                        <td class="text-end text-muted small" id="cnt-planning">0 projects</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="chart-legend-dot dot-active"></span>Active</td>
+                                        <td class="text-white fw-semibold text-center" id="pct-active">0%</td>
+                                        <td class="text-end text-muted small" id="cnt-active">0 projects</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="chart-legend-dot dot-completed"></span>Completed</td>
+                                        <td class="text-white fw-semibold text-center" id="pct-completed">0%</td>
+                                        <td class="text-end text-muted small" id="cnt-completed">0 projects</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="chart-legend-dot dot-onhold"></span>On Hold</td>
+                                        <td class="text-white fw-semibold text-center" id="pct-onhold">0%</td>
+                                        <td class="text-end text-muted small" id="cnt-onhold">0 projects</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="chart-legend-dot dot-cancelled"></span>Canceled</td>
+                                        <td class="text-white fw-semibold text-center" id="pct-cancelled">0%</td>
+                                        <td class="text-end text-muted small" id="cnt-cancelled">0 projects</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Task Status Chart -->
+        <div class="col-lg-6">
+            <div class="card shadow h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-bar-chart-fill text-success"></i>Task Status</span>
+                    <div class="dropdown">
+                        <button class="btn btn-secondary btn-sm py-1 px-2 border-0 bg-transparent text-muted dropdown-toggle" type="button" data-bs-toggle="dropdown" style="font-size: 0.75rem;">
+                            This Week
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container-wrapper" style="height: 180px;">
+                        <canvas id="taskChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= Priority, Recent Projects, Recent Tasks ================= -->
+    <div class="row g-2 mb-3">
+        <!-- Task Priority Chart -->
+        <div class="col-lg-4">
+            <div class="card shadow h-100">
+                <div class="card-header">
+                    <span><i class="bi bi-graph-up text-warning"></i>Task Priority</span>
+                </div>
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-7 position-relative">
+                            <div class="chart-container-wrapper" style="height: 130px;">
+                                <canvas id="priorityChart"></canvas>
+                                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; pointer-events: none;">
+                                    <h4 class="fw-bold mb-0 text-white" id="priorityTotalText">{{ total_tasks }}</h4>
+                                    <span class="text-muted small" style="font-size: 0.65rem;">Tasks</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-5">
+                            <table class="chart-legend-table">
+                                <tbody>
+                                    <tr>
+                                        <td><span class="chart-legend-dot" style="background-color: #10b981;"></span>Low</td>
+                                        <td class="text-white text-end small" id="priority-cnt-low">0 (0%)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="chart-legend-dot" style="background-color: #3b82f6;"></span>Med</td>
+                                        <td class="text-white text-end small" id="priority-cnt-medium">0 (0%)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="chart-legend-dot" style="background-color: #f59e0b;"></span>High</td>
+                                        <td class="text-white text-end small" id="priority-cnt-high">0 (0%)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="chart-legend-dot" style="background-color: #ef4444;"></span>Crit</td>
+                                        <td class="text-white text-end small" id="priority-cnt-critical">0 (0%)</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Projects -->
+        <div class="col-lg-4">
+            <div class="card shadow h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-folder-fill text-primary"></i>Recent Projects</span>
+                    <a href="{% url 'project_list' %}" class="btn btn-secondary btn-sm py-1 px-2 border-0 bg-transparent text-primary" style="font-size: 0.75rem;">View all</a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <tbody>
+                                {% for project in recent_projects %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="bi bi-folder2 text-secondary"></i>
+                                            <a href="{% url 'project_detail' project.id %}" class="text-decoration-none text-white fw-medium">
+                                                {{ project.project_name }}
+                                            </a>
+                                        </div>
+                                    </td>
+                                    <td class="text-end">
+                                        <span class="badge badge-{{ project.status|lower|cut:'_' }}">
+                                            {{ project.get_status_display }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="2" class="text-center py-4 text-muted">
+                                        No Projects Found
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Tasks -->
+        <div class="col-lg-4">
+            <div class="card shadow h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-list-task text-success"></i>Recent Tasks</span>
+                    <a href="{% url 'task_list' %}" class="btn btn-secondary btn-sm py-1 px-2 border-0 bg-transparent text-primary" style="font-size: 0.75rem;">View all</a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <tbody>
+                                {% for task in recent_tasks %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'task_detail' task.id %}" class="text-decoration-none text-white fw-medium">
+                                            {{ task.title|truncatechars:25 }}
+                                        </a>
+                                    </td>
+                                    <td class="text-end">
+                                        <span class="badge badge-{{ task.status|lower|cut:'_' }}">
+                                            {{ task.get_status_display }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="2" class="text-center py-4 text-muted">
+                                        No Tasks Found
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= Recent Activities & Quick Actions ================= -->
+    <div class="row g-2">
+        <!-- Recent Activities -->
+        <div class="col-lg-8">
+            <div class="card shadow h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-clock-history text-muted"></i>Recent Activities</span>
+                    <a href="{% url 'activity_log_list' %}" class="btn btn-secondary btn-sm py-1 px-2 border-0 bg-transparent text-primary" style="font-size: 0.75rem;">View all</a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive" style="max-height: 250px; overflow-y: auto;">
+                        <table class="table table-hover align-middle">
+                            <tbody>
+                                {% for activity in recent_activities %}
+                                <tr>
+                                    <td style="width: 45px; text-align: center;">
+                                        {% if "COMMENT" in activity.action %}
+                                        <i class="bi bi-chat-left-text text-purple"></i>
+                                        {% elif "CREATED" in activity.action %}
+                                        <i class="bi bi-plus-circle text-success"></i>
+                                        {% else %}
+                                        <i class="bi bi-pencil-square text-warning"></i>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="text-muted fw-semibold">{{ activity.user.username }}</span>
+                                        <span class="text-white">{{ activity.action }}</span>
+                                    </td>
+                                    <td class="text-end text-muted small">
+                                        {{ activity.created_at|date:"d M, Y, h:i A" }}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="3" class="text-center py-4 text-muted">
+                                        No recent activity available.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="col-lg-4">
+            <div class="card shadow h-100">
+                <div class="card-header">
+                    <span><i class="bi bi-lightning-fill text-warning"></i>Quick Actions</span>
+                </div>
+                <div class="card-body d-flex flex-column justify-content-center gap-3">
+                    <a href="{% url 'create_project' %}" class="btn btn-primary d-flex align-items-center justify-content-center gap-2 py-2">
+                        <i class="bi bi-plus-lg"></i> Create Project
+                    </a>
+                    <a href="{% url 'create_task' %}" class="btn btn-success d-flex align-items-center justify-content-center gap-2 py-2">
+                        <i class="bi bi-plus-lg"></i> Create Task
+                    </a>
+                    <a href="{% url 'project_list' %}" class="btn btn-secondary d-flex align-items-center justify-content-center gap-2 py-2">
+                        <i class="bi bi-folder2-open"></i> View Projects
+                    </a>
+                    <a href="{% url 'task_list' %}" class="btn btn-secondary d-flex align-items-center justify-content-center gap-2 py-2">
+                        <i class="bi bi-list-check"></i> View Tasks
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // Configure default chart styles for dark theme
+    Chart.defaults.color = '#7d8c9f';
+    Chart.defaults.font.family = "'Outfit', sans-serif";
+    Chart.defaults.font.size = 11;
+    
+    // Parse context chart data
+    const projectData = JSON.parse('{{ project_chart_data|escapejs }}');
+    const taskData = JSON.parse('{{ task_chart_data|escapejs }}');
+    const priorityData = JSON.parse('{{ priority_chart_data|escapejs }}');
+
+    // ===================================
+    // 1. Calculate & Fill custom legends
+    // ===================================
+    const totalProjects = Number('{{ total_projects|default:"0"|escapejs }}');
+    const planning = projectData[0] || 0;
+    const active = projectData[1] || 0;
+    const completed = projectData[2] || 0;
+    const onHold = projectData[3] || 0;
+    const cancelled = projectData[4] || 0;
+    
+    function getProjectPct(val) {
+        return totalProjects > 0 ? Math.round((val / totalProjects) * 100) + '%' : '0%';
+    }
+    
+    document.getElementById('pct-planning').textContent = getProjectPct(planning);
+    document.getElementById('pct-active').textContent = getProjectPct(active);
+    document.getElementById('pct-completed').textContent = getProjectPct(completed);
+    document.getElementById('pct-onhold').textContent = getProjectPct(onHold);
+    document.getElementById('pct-cancelled').textContent = getProjectPct(cancelled);
+
+    document.getElementById('cnt-planning').textContent = `${planning} project${planning !== 1 ? 's' : ''}`;
+    document.getElementById('cnt-active').textContent = `${active} project${active !== 1 ? 's' : ''}`;
+    document.getElementById('cnt-completed').textContent = `${completed} project${completed !== 1 ? 's' : ''}`;
+    document.getElementById('cnt-onhold').textContent = `${onHold} project${onHold !== 1 ? 's' : ''}`;
+    document.getElementById('cnt-cancelled').textContent = `${cancelled} project${cancelled !== 1 ? 's' : ''}`;
+
+    const totalTasks = Number('{{ total_tasks|default:"0"|escapejs }}');
+    const low = priorityData[0] || 0;
+    const medium = priorityData[1] || 0;
+    const high = priorityData[2] || 0;
+    const critical = priorityData[3] || 0;
+    
+    function getPriorityStr(val) {
+        const pct = totalTasks > 0 ? Math.round((val / totalTasks) * 100) : 0;
+        return `${val} (${pct}%)`;
+    }
+    
+    document.getElementById('priority-cnt-low').textContent = getPriorityStr(low);
+    document.getElementById('priority-cnt-medium').textContent = getPriorityStr(medium);
+    document.getElementById('priority-cnt-high').textContent = getPriorityStr(high);
+    document.getElementById('priority-cnt-critical').textContent = getPriorityStr(critical);
+
+    // ===================================
+    // 2. Project Status Chart (Doughnut)
+    // ===================================
+    const ctxProject = document.getElementById("projectChart").getContext("2d");
+    new Chart(ctxProject, {
+        type: "doughnut",
+        data: {
+            labels: ["Planning", "Active", "Completed", "On Hold", "Cancelled"],
+            datasets: [{
+                data: projectData,
+                backgroundColor: [
+                    "#3b82f6", // Planning (Blue)
+                    "#10b981", // Active (Green)
+                    "#f59e0b", // Completed (Yellow)
+                    "#06b6d4", // On Hold (Teal)
+                    "#ef4444"  // Cancelled (Danger/Red)
+                ],
+                borderWidth: 0,
+                hoverOffset: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false // Using custom HTML legend
+                },
+                tooltip: {
+                    backgroundColor: '#1e293b',
+                    titleColor: '#fff',
+                    bodyColor: '#cbd5e1',
+                    borderColor: 'rgba(255, 255, 255, 0.1)',
+                    borderWidth: 1
+                }
+            },
+            cutout: '70%'
+        }
+    });
+
+    // ===================================
+    // 3. Task Status Chart (Bar)
+    // ===================================
+    const ctxTask = document.getElementById("taskChart").getContext("2d");
+    new Chart(ctxTask, {
+        type: "bar",
+        data: {
+            labels: ["Todo", "In Progress", "Review", "Done", "Blocked"],
+            datasets: [{
+                data: taskData,
+                backgroundColor: [
+                    "#3b82f6", // Todo (Blue)
+                    "#10b981", // In Progress (Green)
+                    "#f59e0b", // Review (Warning)
+                    "#8b5cf6", // Done (Purple)
+                    "#ef4444"  // Blocked (Danger)
+                ],
+                borderRadius: 4,
+                barPercentage: 0.5,
+                categoryPercentage: 0.7
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    backgroundColor: '#1e293b',
+                    titleColor: '#fff',
+                    bodyColor: '#cbd5e1',
+                    borderColor: 'rgba(255, 255, 255, 0.1)',
+                    borderWidth: 1
+                }
+            },
+            scales: {
+                x: {
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        color: '#7d8c9f'
+                    }
+                },
+                y: {
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.04)'
+                    },
+                    ticks: {
+                        color: '#7d8c9f',
+                        stepSize: 1,
+                        beginAtZero: true
+                    }
+                }
+            }
+        }
+    });
+
+    // ===================================
+    // 4. Priority Chart (Doughnut)
+    // ===================================
+    const ctxPriority = document.getElementById("priorityChart").getContext("2d");
+    new Chart(ctxPriority, {
+        type: "doughnut",
+        data: {
+            labels: ["Low", "Medium", "High", "Critical"],
+            datasets: [{
+                data: priorityData,
+                backgroundColor: [
+                    "#10b981", // Low (Success)
+                    "#3b82f6", // Medium (Primary)
+                    "#f59e0b", // High (Warning)
+                    "#ef4444"  // Critical (Danger)
+                ],
+                borderWidth: 0,
+                hoverOffset: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    backgroundColor: '#1e293b',
+                    titleColor: '#fff',
+                    bodyColor: '#cbd5e1',
+                    borderColor: 'rgba(255, 255, 255, 0.1)',
+                    borderWidth: 1
+                }
+            },
+            cutout: '75%'
+        }
+    });
+});
+</script>
+
+{% endblock %}

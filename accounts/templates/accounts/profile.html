@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+
+    <div class="col-lg-8">
+
+        <div class="card shadow border-0">
+
+            <div class="card-header bg-primary text-white">
+
+                <h3 class="mb-0">
+
+                    <i class="bi bi-person-circle"></i>
+
+                    My Profile
+
+                </h3>
+
+            </div>
+
+            <div class="card-body">
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+
+                        <strong>Full Name</strong>
+
+                        <p>{{ user.full_name }}</p>
+
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+
+                        <strong>Username</strong>
+
+                        <p>{{ user.username }}</p>
+
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+
+                        <strong>Email</strong>
+
+                        <p>{{ user.email }}</p>
+
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+
+                        <strong>Phone</strong>
+
+                        <p>{{ user.phone }}</p>
+
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+
+                        <strong>Department</strong>
+
+                        <p>{{ user.department }}</p>
+
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+
+                        <strong>Designation</strong>
+
+                        <p>{{ user.designation }}</p>
+
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+
+                        <strong>Role</strong>
+
+                        <p>{{ user.role }}</p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

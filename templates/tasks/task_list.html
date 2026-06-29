@@ -1,0 +1,291 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- Header -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold">
+
+                <i class="bi bi-list-task text-primary"></i>
+
+                Task Management
+
+            </h2>
+
+            <p class="text-muted">
+
+                Manage all project tasks.
+
+            </p>
+
+        </div>
+
+        <a href="{% url 'create_task' %}" class="btn btn-primary">
+
+            <i class="bi bi-plus-circle"></i>
+
+            New Task
+
+        </a>
+
+    </div>
+
+    <!-- Search -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body">
+
+            <form method="GET">
+
+                <div class="row g-2">
+
+                    <div class="col-md-4">
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            name="search"
+                            placeholder="Search Task..."
+                            value="{{ search }}">
+
+                    </div>
+
+                    <div class="col-md-3">
+
+                        <select
+                            class="form-select"
+                            name="status">
+
+                            <option value="">All Status</option>
+
+                            <option value="TODO">To Do</option>
+
+                            <option value="IN_PROGRESS">In Progress</option>
+
+                            <option value="REVIEW">Review</option>
+
+                            <option value="DONE">Done</option>
+
+                            <option value="BLOCKED">Blocked</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-md-3">
+
+                        <select
+                            class="form-select"
+                            name="priority">
+
+                            <option value="">All Priority</option>
+
+                            <option value="LOW">Low</option>
+
+                            <option value="MEDIUM">Medium</option>
+
+                            <option value="HIGH">High</option>
+
+                            <option value="CRITICAL">Critical</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-md-2 d-grid">
+
+                        <button class="btn btn-primary">
+
+                            <i class="bi bi-search"></i>
+
+                            Search
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- Task Table -->
+
+    <div class="card shadow border-0">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0">
+
+                <thead class="table-dark">
+
+                    <tr>
+
+                        <th>#</th>
+
+                        <th>Task</th>
+
+                        <th>Project</th>
+
+                        <th>Priority</th>
+
+                        <th>Status</th>
+
+                        <th>Assignee</th>
+
+                        <th>Due Date</th>
+
+                        <th>Actions</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for task in tasks %}
+
+                    <tr>
+
+                        <td>{{ forloop.counter }}</td>
+
+                        <td>
+
+                            <strong>{{ task.title }}</strong>
+
+                        </td>
+
+                        <td>{{ task.project.project_name }}</td>
+
+                        <td>
+
+                            <span class="badge badge-{{ task.priority|lower }}">
+                                {{ task.priority }}
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <span class="badge badge-{{ task.status|lower|cut:'_' }}">
+                                {{ task.get_status_display }}
+                            </span>
+
+                        </td>
+
+                        <td>{{ task.assignee }}</td>
+
+                        <td>{{ task.due_date }}</td>
+
+                        <td>
+
+                            <a href="{% url 'task_detail' task.id %}" class="btn btn-sm btn-info">
+
+                                <i class="bi bi-eye"></i>
+
+                            </a>
+
+                            <a href="{% url 'task_update' task.id %}" class="btn btn-sm btn-warning">
+
+                                <i class="bi bi-pencil"></i>
+
+                            </a>
+
+                            <a href="{% url 'task_delete' task.id %}"
+                               onclick="return confirm('Delete this task?')"
+                               class="btn btn-sm btn-danger">
+
+                                <i class="bi bi-trash"></i>
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="8" class="text-center">
+
+                            No Tasks Found
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+<nav class="mt-4">
+
+    <ul class="pagination justify-content-center">
+
+        {% if page_obj.has_previous %}
+
+        <li class="page-item">
+
+            <a class="page-link"
+               href="?page={{ page_obj.previous_page_number }}&search={{ search }}&status={{ status }}&priority={{ priority }}">
+
+                Previous
+
+            </a>
+
+        </li>
+
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+
+            <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+
+                <a class="page-link"
+                   href="?page={{ num }}&search={{ search }}&status={{ status }}&priority={{ priority }}">
+
+                    {{ num }}
+
+                </a>
+
+            </li>
+
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+
+        <li class="page-item">
+
+            <a class="page-link"
+               href="?page={{ page_obj.next_page_number }}&search={{ search }}&status={{ status }}&priority={{ priority }}">
+
+                Next
+
+            </a>
+
+        </li>
+
+        {% endif %}
+
+    </ul>
+
+</nav>
+{% endblock %}
